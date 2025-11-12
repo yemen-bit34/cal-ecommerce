@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حاسبة تحويل وتسعير العطور (MY/SG/PH/TH)</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280; --accent:#2563eb; --ring:#93c5fd; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: "Tajawal", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    display:flex; min-height:100vh; align-items:center; justify-content:center; padding:24px;
+  }
+  .card {
+    width: 100%; max-width: 780px; background: var(--card); border-radius: 18px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(17,24,39,.08);
+  }
+  h1 { margin: 0 0 6px 0; font-size: 22px; }
+  p.subtitle { margin: 0 0 18px 0; color: var(--muted); font-size: 14px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+  label { display:block; font-size:14px; margin-bottom:6px; }
+  input[type="number"] {
+    width: 180px; padding: 12px 14px; border:1px solid #e5e7eb; border-radius: 12px; background:#fff; font-size:16px;
+  }
+  .controls { display:flex; gap:10px; }
+  button {
+    padding: 12px 16px; border:none; border-radius: 12px; background: var(--accent); color:#fff; font-weight:600; cursor:pointer; font-size:14px;
+  }
+  button.secondary { background:#e5e7eb; color:#111827; }
+  .hr { height:1px; background:#eef2f7; margin:16px 0; }
+  .results { display:grid; grid-template-columns: 1fr; gap:14px; }
+  @media(min-width:720px){ .results{ grid-template-columns: 1fr 1fr; } }
+  .box {
+    border:1px solid #eef2f7; border-radius:14px; padding:14px 14px 10px; background:#fcfdff;
+  }
+  .box h3 { margin:0 0 8px 0; font-size:16px; }
+  .kv { display:flex; justify-content:space-between; font-size:14px; margin:6px 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .footer { margin-top:12px; color:var(--muted); font-size:12px; text-align:center; }
+  .inline { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  select, .rounder { padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>💧 حاسبة تحويل وتسعير العطور</h1>
+    <p class="subtitle">أدخل السعر بالرينغيت الماليزي (MYR) وسيتم الحساب تلقائيًا لماليزيا 🇲🇾، سنغافورة 🇸🇬، الفلبين 🇵🇭، وتايلند 🇹🇭، بما في ذلك سعر عبوة 5 مل.</p>
+
+    <div class="row">
+      <div>
+        <label>السعر بالرينغيت (MYR)</label>
+        <input id="myr" type="number" step="0.01" min="0" placeholder="مثال: 150" />
+      </div>
+      <div class="inline">
+        <div>
+          <label>تقريب/تدوير النتائج</label>
+          <select id="roundMode" class="rounder">
+            <option value="none">بدون تقريب</option>
+            <option value="00">أقرب .00</option>
+            <option value="90">أقرب .90</option>
+            <option value="99">أقرب .99</option>
+            <option value="nearest">أقرب سنت</option>
+          </select>
+        </div>
+        <div class="controls">
+          <button id="calcBtn">احسب</button>
+          <button id="resetBtn" class="secondary">تفريغ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <section class="results">
+      <div class="box">
+        <h3>🇲🇾 ماليزيا (MYR)</h3>
+        <div class="kv"><span>سعر 100 مل:</span><strong id="my100">—</strong></div>
+        <div class="kv"><span>سعر 5 مل:</span><strong id="my5">—</strong></div>
+        <p class="muted">المعادلة: 5 مل = سعر 100 مل ÷ 5</p>
+      </div>
+      <div class="box">
+        <h3>🇸🇬 سنغافورة (SGD)</h3>
+        <div class="kv"><span>سعر 100 مل:</span><strong id="sg100">—</strong></div>
+        <div class="kv"><span>سعر 5 مل:</span><strong id="sg5">—</strong></div>
+        <p class="muted">المعادلة: (MYR ÷ 3) × 1.1 ، و 5 مل = ÷5</p>
+      </div>
+      <div class="box">
+        <h3>🇵🇭 الفلبين (PHP)</h3>
+        <div class="kv"><span>سعر 100 مل:</span><strong id="ph100">—</strong></div>
+        <div class="kv"><span>سعر 5 مل:</span><strong id="ph5">—</strong></div>
+        <p class="muted">المعادلة: (MYR × 13.37) × 1.1 ، و 5 مل = ÷5</p>
+      </div>
+      <div class="box">
+        <h3>🇹🇭 تايلند (THB)</h3>
+        <div class="kv"><span>سعر 100 مل:</span><strong id="th100">—</strong></div>
+        <div class="kv"><span>سعر 5 مل:</span><strong id="th5">—</strong></div>
+        <p class="muted">المعادلة: (MYR × 7.71) × 1.1 ، و 5 مل = ÷5</p>
+      </div>
+    </section>
+
+    <p class="footer">إعدادات الحساب حسب طريقتك: ‎SGD = (RM ÷ 3) × 1.1‎ ، ‎PHP = (RM × 13.37) × 1.1‎ ، ‎THB = (RM × 7.71) × 1.1‎ ، و 5 مل = ÷5.</p>
+  </main>
+
+<script>
+function roundToPattern(value, mode){
+  if(!isFinite(value)) return "—";
+  const two = Math.round(value * 100) / 100;
+  if(mode === "none" || mode === "nearest") return two.toFixed(2);
+  const whole = Math.floor(two);
+  let candidates = [];
+  if(mode === "00") candidates = [whole, whole + 1];
+  else if(mode === "90") candidates = [whole + 0.90, whole - 1 + 0.90, whole + 1 + 0.90];
+  else if(mode === "99") candidates = [whole + 0.99, whole - 1 + 0.99, whole + 1 + 0.99];
+  let best = candidates[0], bestDiff = Math.abs(two - candidates[0]);
+  for(const c of candidates){ const d = Math.abs(two - c); if(d < bestDiff){ best=c; bestDiff=d; } }
+  return (Math.round(best * 100) / 100).toFixed(2);
+}
+
+function calc(){
+  const my = parseFloat(document.getElementById('myr').value);
+  const mode = document.getElementById('roundMode').value;
+  const out = {
+    my100: document.getElementById('my100'),
+    my5: document.getElementById('my5'),
+    sg100: document.getElementById('sg100'),
+    sg5: document.getElementById('sg5'),
+    ph100: document.getElementById('ph100'),
+    ph5: document.getElementById('ph5'),
+    th100: document.getElementById('th100'),
+    th5: document.getElementById('th5'),
+  };
+  if(isNaN(my) || my < 0){
+    for(const k in out) out[k].textContent = "—";
+    return;
+  }
+  const my100 = my;
+  const my5 = my / 5;
+  const sg100 = (my / 3) * 1.1;
+  const ph100 = (my * 13.37) * 1.1;
+  const th100 = (my * 7.71) * 1.1;
+  const sg5 = sg100 / 5;
+  const ph5 = ph100 / 5;
+  const th5 = th100 / 5;
+  out.my100.textContent = roundToPattern(my100, mode);
+  out.my5.textContent = roundToPattern(my5, mode);
+  out.sg100.textContent = roundToPattern(sg100, mode);
+  out.sg5.textContent = roundToPattern(sg5, mode);
+  out.ph100.textContent = roundToPattern(ph100, mode);
+  out.ph5.textContent = roundToPattern(ph5, mode);
+  out.th100.textContent = roundToPattern(th100, mode);
+  out.th5.textContent = roundToPattern(th5, mode);
+}
+
+document.getElementById('calcBtn').addEventListener('click', calc);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('myr').value = "";
+  ['my100','my5','sg100','sg5','ph100','ph5','th100','th5'].forEach(id => document.getElementById(id).textContent = "—");
+  document.getElementById('roundMode').value = 'none';
+});
+</script>
+</body>
+</html>
